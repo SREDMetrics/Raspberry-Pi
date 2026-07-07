@@ -1,0 +1,36 @@
+[Unit]
+Description=Drive Manifest Hasher
+Documentation=https://github.com/youruser/drive-manifest
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=paul
+WorkingDirectory=/home/paul/drive-manifest
+
+# Load .env so Supabase credentials are available
+EnvironmentFile=/home/paul/drive-manifest/.env
+
+# Node.js via nvm — adjust path if you install Node differently
+# To find your exact path: which node  (after: source ~/.nvm/nvm.sh && nvm use --lts)
+ExecStart=/home/paul/.nvm/versions/node/v22.13.1/bin/node src/hasher.mjs \
+  --loop \
+  --batch 100 \
+  --loop-interval 300 \
+  --loop-idle 600
+
+# Restart automatically if it crashes
+Restart=on-failure
+RestartSec=30
+
+# Give it time to finish current batch before hard kill
+TimeoutStopSec=120
+
+# Log to journald (view with: journalctl -u drive-hasher -f)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=drive-hasher
+
+[Install]
+WantedBy=multi-user.target
