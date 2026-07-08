@@ -1,0 +1,7 @@
+.env
+.zshrc
+node_modules/
+ingest/pointer-log.csv
+*.docx
+*.log
+.DS_Store
