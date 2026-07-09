@@ -52,11 +52,15 @@ elif "--date" in args:
 else:
     target_date = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
 
+# --system <name> must match the name used in health-check.py
+_sys_idx = args.index("--system") if "--system" in args else None
+SYSTEM_NAME = args[_sys_idx + 1] if _sys_idx is not None else "pihole1"
+
 # ── Helper: load a single daily log file ─────────────────────────────────────
 
 def load_hourly(date_str):
     """Load hourly records from a daily .jsonl file. Returns [] if not found."""
-    log_file = HEALTH_DIR / f"{date_str}_Pi_Health.jsonl"
+    log_file = HEALTH_DIR / f"{date_str}_{SYSTEM_NAME}_Pi_Health.jsonl"
     if not log_file.exists():
         return []
     records = []
@@ -225,7 +229,7 @@ def main():
 
     daily_agg  = build_aggregate(hourly, target_date, "daily")
     daily_file = write_aggregate(daily_agg, DAILY_DIR,
-                                 f"{target_date}_Pi_Health_Daily.json")
+                                 f"{target_date}_{SYSTEM_NAME}_Pi_Health_Daily.json")
     print_summary(daily_agg, target_date)
     print(f"   Written: {daily_file}")
     if PRINT_OUTPUT:
@@ -240,7 +244,7 @@ def main():
     if w_records:
         weekly_agg  = build_aggregate(w_records, w_label, "weekly")
         weekly_file = write_aggregate(weekly_agg, WEEKLY_DIR,
-                                      f"{w_label}_Pi_Health_Weekly.json")
+                                      f"{w_label}_{SYSTEM_NAME}_Pi_Health_Weekly.json")
         print_summary(weekly_agg, f"Week {w_label}")
         print(f"   Written: {weekly_file}")
 
@@ -253,7 +257,7 @@ def main():
     if m_records:
         monthly_agg  = build_aggregate(m_records, m_label, "monthly")
         monthly_file = write_aggregate(monthly_agg, MONTHLY_DIR,
-                                       f"{m_label}_Pi_Health_Monthly.json")
+                                       f"{m_label}_{SYSTEM_NAME}_Pi_Health_Monthly.json")
         print_summary(monthly_agg, f"Month {m_label}")
         print(f"   Written: {monthly_file}")
 

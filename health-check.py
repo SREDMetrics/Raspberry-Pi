@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
 health-check.py
-Hourly Pi 5 health logger for pihole1.
+Hourly Pi 5 health logger.
 
-Appends one JSON line per run to /home/admin/logs/health/YYYY-MM-DD.jsonl
-Designed to run via cron: 0 * * * * /usr/bin/python3 /home/admin/health-check.py
+Appends one JSON line per run to /home/admin/logs/health/YYYY-MM-DD_<system>_Pi_Health.jsonl
+Designed to run via cron: 0 * * * * /usr/bin/python3 /home/admin/health-check.py --system pihole1
 
 Checks:
   - CPU temperature (vcgencmd)
@@ -14,10 +14,11 @@ Checks:
   - SSD free space (/home partition)
   - PiHole stats (via local API)
   - Network interfaces (eth0, wlan0)
+  - Internet connectivity (ping + PiHole DNS)
 
 Usage:
-  python3 health-check.py           # run once, append to today's log
-  python3 health-check.py --print   # also print to stdout
+  python3 health-check.py --system pihole1           # run once, append to today's log
+  python3 health-check.py --system pihole1 --print   # also print to stdout
 """
 
 import json
@@ -37,6 +38,11 @@ PIHOLE_PASSWORD = "7BDwswAIWS3sdTG4p17K5fycf2QlJIXgEK6Dp4JyGYM="
 
 PRINT_OUTPUT = "--print" in sys.argv
 
+# --system <name> identifies which Pi is running this script
+# Defaults to hostname if not specified
+_system_idx = sys.argv.index("--system") if "--system" in sys.argv else None
+SYSTEM_NAME = sys.argv[_system_idx + 1] if _system_idx is not None else os.uname().nodename
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
 def run(cmd):
@@ -54,7 +60,7 @@ def today_str():
     return datetime.now().strftime("%Y-%m-%d")
 
 def log_filename():
-    return f"{today_str()}_Pi_Health.jsonl"
+    return f"{today_str()}_{SYSTEM_NAME}_Pi_Health.jsonl"
 
 # ── Checks ────────────────────────────────────────────────────────────────────
 
@@ -209,6 +215,7 @@ def main():
     pgdump = check_pgdump_log()
 
     record = {
+        "system":       SYSTEM_NAME,
         "ts":           ts,
         "temp_c":       check_temperature(),
         "load_1m":      load["load_1m"],
