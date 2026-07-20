@@ -62,7 +62,7 @@ def load_env(path=None):
 # ---------------------------------------------------------------------------
 
 DATA_DIR    = Path.home()          # where *.jsonl and aggregate JSON files live
-SUMMARY_DIR = Path.home() / "summaries"
+SUMMARY_DIR = Path.home() / "logs" / "health" / "summaries"
 CLAUDE_API  = "https://api.anthropic.com/v1/messages"
 CLAUDE_MODEL = "claude-sonnet-4-6"
 
@@ -91,13 +91,13 @@ def current_week_id():
     return f"{today.isocalendar()[0]}-W{today.isocalendar()[1]:02d}"
 
 def find_weekly_aggregate(system, week_id, data_dir):
-    pattern = str(data_dir / f"{week_id}_{system}_Pi_Health_Weekly.json")
+    pattern = str(data_dir / "weekly" / f"{week_id}_{system}_Pi_Health_Weekly.json")
     matches = glob.glob(pattern)
     return matches[0] if matches else None
 
 def find_monthly_aggregate(system, data_dir):
     year_month = datetime.date.today().strftime("%Y-%m")
-    pattern = str(data_dir / f"{year_month}_{system}_Pi_Health_Monthly.json")
+    pattern = str(data_dir / "monthly" / f"{year_month}_{system}_Pi_Health_Monthly.json")
     matches = glob.glob(pattern)
     return matches[0] if matches else None
 
