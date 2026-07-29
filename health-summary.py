@@ -383,7 +383,7 @@ def main():
     week_id = args.week or current_week_id()
     print(f"Week: {week_id}", file=sys.stderr)
 
-    output_dir = args.output or str(Path.home() / "summaries")
+    output_dir = args.output or str(Path.home() / "logs" / "health" / "summaries")
 
     log_lines = [
         f"health-summary.py  v{VERSION}",
