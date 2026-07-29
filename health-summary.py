@@ -61,7 +61,7 @@ def load_env(path=None):
 # Config
 # ---------------------------------------------------------------------------
 
-DATA_DIR    = Path.home()          # where *.jsonl and aggregate JSON files live
+DATA_DIR    = Path.home() / "logs" / "health"
 SUMMARY_DIR = Path.home() / "logs" / "health" / "summaries"
 CLAUDE_API  = "https://api.anthropic.com/v1/messages"
 CLAUDE_MODEL = "claude-sonnet-4-6"
